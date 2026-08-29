@@ -1,0 +1,1657 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Super Sistema: Dragon Isekai RPG</title>
+  <style>
+    :root {
+      --cyan: #5cecff;
+      --blue: #236bff;
+      --gold: #ffd36a;
+      --red: #ff4f6d;
+      --green: #68f5a3;
+      --glass: rgba(8, 14, 28, .76);
+      --panel: rgba(11, 21, 42, .88);
+      --line: rgba(119, 220, 255, .34);
+      --text: #eef9ff;
+      --muted: #91a8c2;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif;
+      background: #050812;
+      color: var(--text);
+      letter-spacing: 0;
+    }
+
+    #game { position: fixed; inset: 0; }
+    canvas { display: block; }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(92,236,255,.18), transparent 34%),
+        radial-gradient(circle at 82% 74%, rgba(255,211,106,.12), transparent 32%),
+        linear-gradient(135deg, rgba(2,7,19,.98), rgba(8,18,35,.95));
+    }
+
+    .login-card {
+      width: min(960px, 100%);
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(5,13,30,.88), rgba(10,25,46,.78));
+      box-shadow: 0 32px 90px rgba(0,0,0,.55), inset 0 0 40px rgba(92,236,255,.06);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .login-art {
+      min-height: 530px;
+      padding: 44px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(0,0,0,.1), rgba(0,0,0,.25)),
+        radial-gradient(circle at 46% 42%, rgba(92,236,255,.18), transparent 34%),
+        linear-gradient(160deg, rgba(18,42,70,.75), rgba(4,9,20,.95));
+    }
+
+    .login-art:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, transparent 0 48%, rgba(92,236,255,.08) 49% 51%, transparent 52%),
+        linear-gradient(0deg, transparent 0 48%, rgba(92,236,255,.08) 49% 51%, transparent 52%);
+      background-size: 58px 58px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.9), transparent);
+    }
+
+    .login-title {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(38px, 6vw, 68px);
+      line-height: .92;
+      margin: 0;
+      text-transform: uppercase;
+      text-shadow: 0 0 24px rgba(92,236,255,.42);
+    }
+
+    .login-sub {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      color: #c5e9ff;
+      margin-top: 18px;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .dragon-mark {
+      position: absolute;
+      right: 36px;
+      bottom: 28px;
+      width: 250px;
+      height: 250px;
+      filter: drop-shadow(0 0 34px rgba(92,236,255,.35));
+      opacity: .92;
+    }
+
+    .form-panel {
+      padding: 28px;
+      background: rgba(1, 8, 21, .78);
+      border-left: 1px solid var(--line);
+    }
+
+    h2 { margin: 0 0 18px; font-size: 24px; }
+    label { display: block; margin: 14px 0 7px; color: #b9d9ef; font-size: 13px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid rgba(124,220,255,.28);
+      background: rgba(5,15,32,.9);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 12px 13px;
+      outline: none;
+      font: inherit;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(92,236,255,.12); }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button {
+      border: 1px solid rgba(123,220,255,.32);
+      background: linear-gradient(180deg, rgba(41,108,255,.9), rgba(25,64,160,.9));
+      color: white;
+      border-radius: 6px;
+      padding: 11px 12px;
+      font: 800 13px/1 system-ui, sans-serif;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      box-shadow: 0 10px 24px rgba(0,0,0,.25);
+    }
+    button:hover { filter: brightness(1.15); }
+    button.alt { background: rgba(12,24,45,.86); }
+    button.gold { background: linear-gradient(180deg, #ffd36a, #b87618); color: #120b02; border-color: rgba(255,236,150,.7); }
+    button.red { background: linear-gradient(180deg, #ff4f6d, #9d1731); }
+    button.green { background: linear-gradient(180deg, #56df91, #167d4a); color: #04130b; }
+    .button-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .msg { min-height: 22px; color: var(--gold); margin-top: 12px; font-size: 13px; }
+
+    .hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .topbar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .status-compact, .quest-compact {
+      pointer-events: auto;
+      min-width: 270px;
+      border: 1px solid var(--line);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border-radius: 8px;
+      padding: 13px;
+      box-shadow: 0 16px 36px rgba(0,0,0,.35), inset 0 0 24px rgba(92,236,255,.05);
+    }
+    .status-name { font-weight: 900; font-size: 18px; color: #fff; text-shadow: 0 0 12px rgba(92,236,255,.6); }
+    .status-meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .bar { height: 9px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.07); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .fill { height: 100%; border-radius: inherit; transition: width .25s ease; }
+    .hp { background: linear-gradient(90deg, #ff4264, #ff9f6a); }
+    .mp { background: linear-gradient(90deg, #4878ff, #6ff1ff); }
+    .xp { background: linear-gradient(90deg, #f5c94a, #fff5a0); }
+    .tiny { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    .toolbar {
+      pointer-events: auto;
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      padding: 9px;
+      background: rgba(4,10,22,.78);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      backdrop-filter: blur(16px);
+    }
+    .tool {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      font-size: 21px;
+      text-transform: none;
+    }
+    .tool span { display: block; transform: translateY(-1px); }
+
+    .panel {
+      position: fixed;
+      z-index: 12;
+      display: none;
+      pointer-events: auto;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 22px 70px rgba(0,0,0,.55), inset 0 0 35px rgba(92,236,255,.05);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .panel.open { display: block; }
+    .panel header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(90deg, rgba(19,80,140,.38), rgba(2,11,28,.55));
+    }
+    .panel h3 { margin: 0; font-size: 17px; text-transform: uppercase; }
+    .panel .content { padding: 14px; max-height: 70vh; overflow: auto; }
+    .close { width: 34px; height: 34px; padding: 0; background: rgba(255,255,255,.08); }
+
+    #statusPanel { top: 86px; left: 16px; width: min(420px, calc(100vw - 32px)); }
+    #guildPanel { top: 86px; right: 16px; width: min(460px, calc(100vw - 32px)); }
+    #adminPanel { top: 64px; left: 50%; transform: translateX(-50%); width: min(1040px, calc(100vw - 28px)); }
+    #chatPanel { bottom: 90px; right: 16px; width: min(430px, calc(100vw - 32px)); }
+    #codexPanel { top: 86px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); }
+
+    .stats-grid, .admin-grid, .inventory-grid, .monster-grid {
+      display: grid;
+      gap: 9px;
+    }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .admin-grid { grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); }
+    .inventory-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    .monster-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .tile {
+      border: 1px solid rgba(124,220,255,.2);
+      background: rgba(255,255,255,.045);
+      border-radius: 7px;
+      padding: 10px;
+      min-height: 64px;
+    }
+    .tile b { display: block; color: white; margin-bottom: 4px; }
+    .tile small { color: var(--muted); line-height: 1.35; }
+    .admin-spawner {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 9px;
+      margin: 12px 0;
+    }
+    .stat-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid rgba(124,220,255,.18);
+      border-radius: 7px;
+      background: rgba(255,255,255,.04);
+    }
+    .stat-line button { width: 32px; height: 32px; padding: 0; }
+
+    .quest {
+      border: 1px solid rgba(124,220,255,.2);
+      background: rgba(255,255,255,.045);
+      border-radius: 7px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .quest-title { font-weight: 900; color: white; }
+    .quest-reward { color: var(--gold); font-size: 12px; margin: 7px 0; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 78px;
+      transform: translateX(-50%);
+      z-index: 30;
+      max-width: min(620px, calc(100vw - 28px));
+      padding: 12px 16px;
+      border: 1px solid rgba(124,220,255,.4);
+      background: rgba(4,15,33,.9);
+      color: white;
+      box-shadow: 0 18px 44px rgba(0,0,0,.45);
+      border-radius: 7px;
+      display: none;
+      text-align: center;
+    }
+
+    .minimap {
+      position: absolute;
+      right: 16px;
+      bottom: 96px;
+      width: 170px;
+      height: 170px;
+      pointer-events: auto;
+      border: 1px solid var(--line);
+      background: rgba(2,8,19,.74);
+      border-radius: 8px;
+    }
+
+    .crosshair {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 20px;
+      height: 20px;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .crosshair:before, .crosshair:after {
+      content: "";
+      position: absolute;
+      background: rgba(255,255,255,.65);
+      box-shadow: 0 0 10px rgba(92,236,255,.9);
+    }
+    .crosshair:before { width: 20px; height: 2px; top: 9px; }
+    .crosshair:after { height: 20px; width: 2px; left: 9px; }
+
+    .hint {
+      position: fixed;
+      left: 16px;
+      bottom: 92px;
+      z-index: 6;
+      color: #d8f6ff;
+      background: rgba(2,8,19,.62);
+      border: 1px solid rgba(124,220,255,.22);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      pointer-events: none;
+      max-width: 360px;
+    }
+
+    .god-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      display: none;
+      background: radial-gradient(circle at 50% 42%, rgba(255,211,106,.16), transparent 42%);
+      box-shadow: inset 0 0 150px rgba(255,211,106,.18);
+    }
+    .god-banner.on { display: block; }
+
+    .chat-log {
+      height: 210px;
+      overflow: auto;
+      border: 1px solid rgba(124,220,255,.2);
+      background: rgba(0,0,0,.18);
+      border-radius: 7px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .line { margin: 0 0 9px; color: #d7e9f8; }
+    .line b { color: var(--cyan); }
+
+    @media (max-width: 780px) {
+      .login-card { grid-template-columns: 1fr; }
+      .login-art { min-height: 280px; padding: 28px; }
+      .dragon-mark { width: 150px; height: 150px; opacity: .55; }
+      .topbar { flex-direction: column; align-items: stretch; }
+      .quest-compact { display: none; }
+      .toolbar { left: 8px; right: 8px; transform: none; justify-content: center; flex-wrap: wrap; }
+      .tool { width: 46px; height: 46px; }
+      .minimap { width: 128px; height: 128px; bottom: 150px; }
+      .hint { display: none; }
+      #statusPanel, #guildPanel, #adminPanel, #chatPanel, #codexPanel {
+        top: 76px;
+        left: 12px;
+        right: 12px;
+        bottom: auto;
+        transform: none;
+        width: auto;
+      }
+      .admin-spawner { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="game"></div>
+  <div class="god-banner" id="godBanner"></div>
+  <div class="crosshair"></div>
+  <div class="toast" id="toast"></div>
+
+  <section class="screen" id="authScreen">
+    <div class="login-card">
+      <div class="login-art">
+        <h1 class="login-title">Super<br>Sistema</h1>
+        <p class="login-sub">Um RPG isekai 3D com dragões, elfos, monstros, guilda, magia, armas lendárias, status evolutivo e um administrador com poderes de divindade.</p>
+        <svg class="dragon-mark" viewBox="0 0 300 300" aria-hidden="true">
+          <path d="M238 63c-28 15-46 36-53 62-21-14-49-17-82-7 24 8 40 19 49 32-28 4-51 19-69 45 34-9 61-8 82 5 20 13 34 33 42 61 9-28 6-54-9-79 24-8 45-29 63-62-24 11-45 14-62 9 8-25 21-47 39-66z" fill="none" stroke="#5cecff" stroke-width="10" stroke-linejoin="round"/>
+          <path d="M91 76c27 8 49 24 67 47M65 130c31 5 55 18 73 40M56 205c27-15 55-18 84-9" stroke="#ffd36a" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="form-panel">
+        <h2>Entrar ou criar conta</h2>
+        <label>Usuário</label>
+        <input id="username" autocomplete="username" maxlength="18" placeholder="Nome único" />
+        <label>Senha</label>
+        <input id="password" type="password" autocomplete="current-password" maxlength="32" placeholder="Senha" />
+        <div class="row">
+          <div>
+            <label>Classe</label>
+            <select id="classPick">
+              <option>Aventureiro</option>
+              <option>Mago</option>
+              <option>Guerreiro</option>
+              <option>Arqueiro Élfico</option>
+              <option>Domador de Dragões</option>
+            </select>
+          </div>
+          <div>
+            <label>Gênero</label>
+            <select id="genderPick">
+              <option>Masculino</option>
+              <option>Feminino</option>
+              <option>Andrógino</option>
+            </select>
+          </div>
+        </div>
+        <div class="button-row">
+          <button id="loginBtn">Entrar</button>
+          <button class="gold" id="registerBtn">Criar</button>
+        </div>
+        <div class="msg" id="authMsg"></div>
+        <p class="tiny">A primeira conta criada vira ADM. Os dados ficam salvos somente neste navegador.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="hud" id="hud" style="display:none">
+    <div class="topbar">
+      <div class="status-compact">
+        <div class="status-name" id="hudName">Herói</div>
+        <div class="status-meta" id="hudMeta">Nv. 1 • Aventureiro</div>
+        <div class="bar"><div class="fill hp" id="hpFill"></div></div>
+        <div class="bar"><div class="fill mp" id="mpFill"></div></div>
+        <div class="bar"><div class="fill xp" id="xpFill"></div></div>
+        <div class="tiny" id="hudStats">HP 100/100 • MP 40/40 • Ouro 0</div>
+      </div>
+      <div class="quest-compact">
+        <b>Guilda de Missões</b>
+        <div class="tiny" id="activeQuest">Sem missão ativa</div>
+      </div>
+    </div>
+
+    <canvas class="minimap" id="minimap" width="170" height="170"></canvas>
+    <div class="hint">WASD move • mouse arrasta/roda câmera • clique ataca • E interage • F magia • Espaço pula • Shift corre</div>
+    <div class="toolbar">
+      <button class="tool" title="Status" data-panel="statusPanel"><span>◆</span></button>
+      <button class="tool" title="Guilda" data-panel="guildPanel"><span>!</span></button>
+      <button class="tool" title="Codex" data-panel="codexPanel"><span>✦</span></button>
+      <button class="tool" title="Chat NPC" data-panel="chatPanel"><span>...</span></button>
+      <button class="tool gold" title="Admin" id="adminTool"><span>ADM</span></button>
+      <button class="tool red" title="Sair" id="logoutBtn"><span>↪</span></button>
+    </div>
+  </div>
+
+  <section class="panel" id="statusPanel">
+    <header><h3>Janela de Status</h3><button class="close" data-close="statusPanel">X</button></header>
+    <div class="content">
+      <div class="tile"><b id="fullTitle">Caçador Iniciante</b><small id="titleDesc">Título ativo e bênçãos aparecem aqui.</small></div>
+      <p class="tiny" id="pointsLine">Pontos livres: 0</p>
+      <div class="stats-grid" id="statsGrid"></div>
+      <h3 style="margin-top:16px">Inventário</h3>
+      <div class="inventory-grid" id="inventoryGrid"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="guildPanel">
+    <header><h3>Guilda de Missões</h3><button class="close" data-close="guildPanel">X</button></header>
+    <div class="content" id="questList"></div>
+  </section>
+
+  <section class="panel" id="codexPanel">
+    <header><h3>Codex do Mundo</h3><button class="close" data-close="codexPanel">X</button></header>
+    <div class="content">
+      <div class="monster-grid" id="monsterBook"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="chatPanel">
+    <header><h3>Diálogo com NPC</h3><button class="close" data-close="chatPanel">X</button></header>
+    <div class="content">
+      <div class="chat-log" id="chatLog"></div>
+      <input id="chatInput" placeholder="Fale com o NPC mais próximo..." />
+      <div class="button-row"><button id="sendChat">Enviar</button><button class="alt" id="secretTalk">Diálogo secreto</button></div>
+    </div>
+  </section>
+
+  <section class="panel" id="adminPanel">
+    <header><h3>Painel ADM: Super Sistema</h3><button class="close" data-close="adminPanel">X</button></header>
+    <div class="content">
+      <div class="tile"><b>Autoridade Divina</b><small>Modo deus, spawn, bênçãos, títulos, IA simulada, dimensão privada e controle total do mundo.</small></div>
+      <div class="admin-grid" id="adminGrid"></div>
+    </div>
+  </section>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+    import { OBJLoader } from "https://unpkg.com/three@0.160.0/examples/jsm/loaders/OBJLoader.js";
+    import { GLTFLoader } from "https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+    const $ = (id) => document.getElementById(id);
+    const storeKey = "superSistemaAccounts";
+    const sessionKey = "superSistemaSession";
+
+    const monsters = [
+      "Lobo Gigante","Aranha Gigante","Yeti da Neve","Troll da Ponte","Ogro de Pedra","Javali Guerreiro do Machado","Dragão Rubro","Dragão Negro","Dragão Celeste","Goblin Lanceiro","Orc Berserker",
+      "Golem de Cristal","Espectro Antigo","Slime Rei","Basilisco","Hidra Jovem","Minotauro","Manticora","Grifo Corrompido","Cavaleiro Morto","Bruxa da Névoa",
+      "Ent Sombrio","Serpente Abissal","Escorpião Titã","Harpia","Quimera","Demônio Menor","Wyvern","Kobold Alquimista","Lich Aprendiz","Kraken de Lago",
+      "Fênix Cinzenta","Cérbero","Elemental de Fogo","Elemental de Gelo","Arconte Caído"
+    ];
+
+    const legendaryWeapons = [
+      "Godly Sword","Lança do Eclipse","Arco Élfico Lunar","Cajado de Asterion","Adagas Gêmeas do Vazio","Martelo do Rei Titã","Grimório Infinito","Katana do Dragão Azul"
+    ];
+
+    const titles = [
+      "Deus Vivo","Senhor dos Dragões","Imperador das Guildas","Aquele que Rompeu o Sistema","Protetor dos Elfos","Rei da Dimensão Privada","Portador da Godly Sword",
+      "Criador de Heróis","Pesadelo dos Monstros","Bispo do Próprio Culto","Arquimago Supremo","Soberano do Céu"
+    ];
+
+    const quests = [
+      { name: "Contrato: Lobo Gigante", desc: "Derrote 3 criaturas da floresta.", xp: 65, gold: 35 },
+      { name: "Ruínas dos Elfos", desc: "Converse com a elfa guardiã e encontre o cristal.", xp: 90, gold: 50 },
+      { name: "Dragão Sobre a Torre", desc: "Enfrente um dragão perto da torre arcana.", xp: 180, gold: 120 },
+      { name: "Igreja do Administrador", desc: "Ative o modo deus diante do templo.", xp: 140, gold: 95 },
+      { name: "Dimensão Particular", desc: "Abra o portal e sobreviva aos guardiões.", xp: 260, gold: 200 }
+    ];
+
+    const classes = {
+      "Aventureiro": { hp: 120, mp: 50, str: 8, int: 6, agi: 7, def: 6 },
+      "Mago": { hp: 80, mp: 120, str: 4, int: 12, agi: 6, def: 4 },
+      "Guerreiro": { hp: 150, mp: 35, str: 12, int: 4, agi: 5, def: 10 },
+      "Arqueiro Élfico": { hp: 95, mp: 75, str: 7, int: 8, agi: 12, def: 5 },
+      "Domador de Dragões": { hp: 130, mp: 85, str: 9, int: 9, agi: 6, def: 8 }
+    };
+
+    let accounts = loadAccounts();
+    let current = null;
+    let playerMesh, scene, camera, renderer, clock;
+    let terrainGroup, creatureGroup, npcGroup, buildingGroup, effectsGroup;
+    let keys = {}, mouseDown = false, lastMouse = { x: 0, y: 0 };
+    let yaw = 0, pitch = -0.35, camDistance = 12;
+    let entities = [], npcs = [], aiPlayers = [];
+    const modelAssets = {
+      "Goblin Lanceiro": { type: "obj", url: "assets/goblin/16071_fig_Goblin_v1_NEW.obj", scale: .018, y: 0, color: 0x69a85d },
+      "Yeti da Neve": { type: "glb", url: "assets/yeti/Meshy_AI_Stylized_Viking_Yeti_biped_Character_output.glb", scale: 1.55, y: 0, color: 0xd8f3ff },
+      "Javali Guerreiro do Machado": { type: "obj", url: "assets/boaraxe/16337_fig_BoarAxe_v1_NEW.obj", scale: .018, y: 0, color: 0x8f5f3b }
+    };
+    const monsterModelCache = {};
+    let selectedNpc = null;
+    let dayTime = 0;
+
+    function loadAccounts() {
+      try { return JSON.parse(localStorage.getItem(storeKey) || "{}"); }
+      catch { return {}; }
+    }
+    function saveAccounts() { localStorage.setItem(storeKey, JSON.stringify(accounts)); }
+    function encodePassword(v) { return btoa(unescape(encodeURIComponent(v))); }
+    function toast(text) {
+      const el = $("toast");
+      el.textContent = text;
+      el.style.display = "block";
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => el.style.display = "none", 2400);
+    }
+    function authMessage(text) { $("authMsg").textContent = text; }
+
+    function freshPlayer(username, role, cls, gender) {
+      const base = classes[cls] || classes.Aventureiro;
+      return {
+        username, role, className: cls, gender,
+        level: 1, xp: 0, gold: 100, freePoints: 6,
+        stats: { forca: base.str, inteligencia: base.int, agilidade: base.agi, defesa: base.def, carisma: 5, divindade: role === "admin" ? 20 : 0 },
+        maxHp: base.hp, hp: base.hp, maxMp: base.mp, mp: base.mp,
+        inventory: role === "admin" ? ["Godly Sword", "Coroa do Sistema", "Chave da Dimensão"] : ["Espada de Ferro", "Poção de Vida"],
+        titles: role === "admin" ? ["Primeiro Usuário", "Administrador Supremo"] : ["Recém Invocado"],
+        blessings: [], unlockedSecrets: false, godMode: false, flying: false, privateDimension: false,
+        activeQuest: null, questProgress: 0, pos: { x: 0, y: 0, z: 0 }
+      };
+    }
+
+    $("registerBtn").onclick = () => {
+      const username = $("username").value.trim();
+      const password = $("password").value;
+      if (!/^[\wÀ-ÿ-]{3,18}$/.test(username)) return authMessage("Use um nome com 3 a 18 caracteres.");
+      if (password.length < 4) return authMessage("A senha precisa ter pelo menos 4 caracteres.");
+      const key = username.toLowerCase();
+      if (accounts[key]) return authMessage("Esse nome já existe. Escolha outro.");
+      const role = Object.keys(accounts).length === 0 ? "admin" : "player";
+      accounts[key] = { password: encodePassword(password), player: freshPlayer(username, role, $("classPick").value, $("genderPick").value) };
+      saveAccounts();
+      loginAs(key);
+    };
+
+    $("loginBtn").onclick = () => {
+      const key = $("username").value.trim().toLowerCase();
+      const password = $("password").value;
+      if (!accounts[key] || accounts[key].password !== encodePassword(password)) return authMessage("Usuário ou senha incorretos.");
+      loginAs(key);
+    };
+
+    function loginAs(key) {
+      current = accounts[key].player;
+      localStorage.setItem(sessionKey, key);
+      $("authScreen").style.display = "none";
+      $("hud").style.display = "block";
+      initGame();
+      updateUI();
+      toast(current.role === "admin" ? "Bem-vindo, Administrador Supremo. O mundo reconhece sua autoridade." : "Bem-vindo ao outro mundo.");
+    }
+
+    $("logoutBtn").onclick = () => {
+      persistPlayer();
+      localStorage.removeItem(sessionKey);
+      location.reload();
+    };
+
+    function persistPlayer() {
+      if (!current) return;
+      const key = current.username.toLowerCase();
+      if (accounts[key]) {
+        accounts[key].player = current;
+        saveAccounts();
+      }
+    }
+
+    function initGame() {
+      if (renderer) return;
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x071326);
+      scene.fog = new THREE.FogExp2(0x071326, 0.014);
+      camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      $("game").appendChild(renderer.domElement);
+      clock = new THREE.Clock();
+
+      const hemi = new THREE.HemisphereLight(0xaedfff, 0x18230f, 1.35);
+      scene.add(hemi);
+      const sun = new THREE.DirectionalLight(0xfff1bc, 2.1);
+      sun.position.set(42, 70, 22);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      sun.shadow.camera.left = -90;
+      sun.shadow.camera.right = 90;
+      sun.shadow.camera.top = 90;
+      sun.shadow.camera.bottom = -90;
+      scene.add(sun);
+
+      terrainGroup = new THREE.Group();
+      creatureGroup = new THREE.Group();
+      npcGroup = new THREE.Group();
+      buildingGroup = new THREE.Group();
+      effectsGroup = new THREE.Group();
+      scene.add(terrainGroup, creatureGroup, npcGroup, buildingGroup, effectsGroup);
+
+      buildWorld();
+      createPlayer();
+      seedCreatures();
+      seedNpcs();
+      bindControls();
+      animate();
+    }
+
+    function mat(color, roughness = .85, metalness = .05) {
+      return new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    }
+
+    function buildWorld() {
+      const groundGeo = new THREE.PlaneGeometry(260, 260, 96, 96);
+      const pos = groundGeo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i);
+        const h = Math.sin(x * .08) * Math.cos(y * .06) * 1.8 + Math.sin((x + y) * .035) * 1.4;
+        pos.setZ(i, h);
+      }
+      groundGeo.computeVertexNormals();
+      const ground = new THREE.Mesh(groundGeo, mat(0x234f38));
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      terrainGroup.add(ground);
+
+      addWater();
+      addForest();
+      addRoad();
+      addBuildings();
+      addSkyDetails();
+    }
+
+    function addWater() {
+      const water = new THREE.Mesh(new THREE.CircleGeometry(30, 96), new THREE.MeshStandardMaterial({ color: 0x164c68, roughness: .22, metalness: .15, transparent: true, opacity: .78 }));
+      water.rotation.x = -Math.PI / 2;
+      water.position.set(-52, .18, -44);
+      terrainGroup.add(water);
+      for (let i = 0; i < 24; i++) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(4 + i * .8, .018, 6, 40), new THREE.MeshBasicMaterial({ color: 0x71efff, transparent: true, opacity: .11 }));
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(-52, .24 + i * .003, -44);
+        effectsGroup.add(ring);
+      }
+    }
+
+    function addForest() {
+      const trunkMat = mat(0x6b3f22);
+      const leafMats = [mat(0x1d6b42), mat(0x2f8d55), mat(0x4f9b45)];
+      for (let i = 0; i < 140; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = 34 + Math.random() * 86;
+        const x = Math.cos(a) * r, z = Math.sin(a) * r;
+        if (Math.abs(x) < 24 && Math.abs(z) < 24) continue;
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.35, .55, 4 + Math.random() * 2, 7), trunkMat);
+        trunk.position.y = 2;
+        trunk.castShadow = true;
+        const crown = new THREE.Mesh(new THREE.ConeGeometry(2.2 + Math.random() * 1.2, 6 + Math.random() * 2, 8), leafMats[i % leafMats.length]);
+        crown.position.y = 6;
+        crown.castShadow = true;
+        tree.add(trunk, crown);
+        tree.position.set(x, 0, z);
+        tree.rotation.y = Math.random() * Math.PI;
+        terrainGroup.add(tree);
+      }
+    }
+
+    function addRoad() {
+      const roadMat = mat(0x6b6252);
+      for (let i = -9; i <= 9; i++) {
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(6.4, .12, 4.4), roadMat);
+        slab.position.set(i * 5.2, .09, Math.sin(i * .7) * 2.2);
+        slab.rotation.y = Math.sin(i * .4) * .15;
+        slab.receiveShadow = true;
+        terrainGroup.add(slab);
+      }
+    }
+
+    function addBuildings() {
+      addGuild(22, 0, -12);
+      addChurch(-18, 0, 18);
+      addTower(48, 0, 25);
+      addCastle(-46, 0, 35);
+      addPortal(0, 0, -48);
+      addMarket(7, 0, 19);
+    }
+
+    function buildingLabel(text, x, y, z, color = "#5cecff") {
+      const sprite = makeTextSprite(text, color);
+      sprite.position.set(x, y, z);
+      buildingGroup.add(sprite);
+    }
+
+    function addGuild(x, y, z) {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(17, 8, 12), mat(0x725637));
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(12.5, 6, 4), mat(0x293d62));
+      roof.rotation.y = Math.PI / 4;
+      roof.position.y = 7;
+      const sign = new THREE.Mesh(new THREE.BoxGeometry(7, 2, .35), mat(0xf1b84c, .5, .2));
+      sign.position.set(0, 3.4, -6.2);
+      g.add(base, roof, sign);
+      g.position.set(x, y + 4, z);
+      g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }});
+      buildingGroup.add(g);
+      buildingLabel("GUILDA", x, 13, z - 6.8, "#ffd36a");
+    }
+
+    function addChurch(x, y, z) {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(14, 10, 18), mat(0xd7d8ce));
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(10.5, 6, 4), mat(0x2b567b));
+      roof.rotation.y = Math.PI / 4;
+      roof.position.y = 8;
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 3.3, 18, 8), mat(0xc9ccd1));
+      tower.position.set(0, 7, -7);
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(3.2, .15, 12, 36), new THREE.MeshBasicMaterial({ color: 0xffd36a }));
+      halo.position.set(0, 18, -7);
+      g.add(base, roof, tower, halo);
+      g.position.set(x, y + 5, z);
+      g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }});
+      buildingGroup.add(g);
+      buildingLabel("IGREJA DO ADM", x, 24, z - 7, "#ffd36a");
+    }
+
+    function addTower(x, y, z) {
+      const tower = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(4, 5, 28, 16), mat(0x536285));
+      const top = new THREE.Mesh(new THREE.ConeGeometry(6, 8, 16), mat(0x7a255b));
+      top.position.y = 18;
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(1.5, 24, 24), new THREE.MeshBasicMaterial({ color: 0x5cecff }));
+      orb.position.y = 23;
+      tower.add(body, top, orb);
+      tower.position.set(x, y + 14, z);
+      tower.traverse(o => { if (o.isMesh) o.castShadow = true; });
+      buildingGroup.add(tower);
+      buildingLabel("TORRE ARCANA", x, 41, z, "#b888ff");
+    }
+
+    function addCastle(x, y, z) {
+      const g = new THREE.Group();
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(22, 12, 16), mat(0x555a65));
+      g.add(wall);
+      for (const dx of [-9, 9]) {
+        const t = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 4, 18, 10), mat(0x616a78));
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(4.6, 5, 10), mat(0x334765));
+        t.position.set(dx, 3, -5);
+        cap.position.set(dx, 14.5, -5);
+        g.add(t, cap);
+      }
+      g.position.set(x, y + 6, z);
+      g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }});
+      buildingGroup.add(g);
+      buildingLabel("CASTELO ÉLFICO", x, 23, z, "#68f5a3");
+    }
+
+    function addPortal(x, y, z) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(6, .42, 18, 80), new THREE.MeshBasicMaterial({ color: 0x5cecff }));
+      ring.position.set(x, y + 6, z);
+      ring.rotation.x = Math.PI / 2;
+      const core = new THREE.Mesh(new THREE.CircleGeometry(5.2, 48), new THREE.MeshBasicMaterial({ color: 0x236bff, transparent: true, opacity: .42 }));
+      core.position.set(x, y + 6, z);
+      core.rotation.x = Math.PI / 2;
+      effectsGroup.add(ring, core);
+      buildingLabel("PORTAL DIMENSIONAL", x, 14, z, "#5cecff");
+    }
+
+    function addMarket(x, y, z) {
+      for (let i = 0; i < 4; i++) {
+        const tent = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.BoxGeometry(5, 2.5, 4), mat(0x8f5f3b));
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(4, 2.4, 4), mat(i % 2 ? 0xd8bb4d : 0x3a8a7e));
+        roof.rotation.y = Math.PI / 4;
+        roof.position.y = 2.4;
+        tent.add(base, roof);
+        tent.position.set(x + i * 6, y + 1.25, z + Math.sin(i) * 2);
+        buildingGroup.add(tent);
+      }
+      buildingLabel("MERCADO", x + 9, 7, z, "#ffffff");
+    }
+
+    function addSkyDetails() {
+      const moon = new THREE.Mesh(new THREE.SphereGeometry(7, 32, 32), new THREE.MeshBasicMaterial({ color: 0xcfeeff }));
+      moon.position.set(-90, 86, -120);
+      scene.add(moon);
+      for (let i = 0; i < 90; i++) {
+        const star = new THREE.Mesh(new THREE.SphereGeometry(.11 + Math.random() * .12, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        star.position.set((Math.random() - .5) * 260, 65 + Math.random() * 80, (Math.random() - .5) * 260);
+        scene.add(star);
+      }
+    }
+
+    function makeTextSprite(text, color) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512; canvas.height = 128;
+      const ctx = canvas.getContext("2d");
+      ctx.font = "bold 42px Segoe UI, Arial";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(0,8,20,.62)";
+      ctx.fillRect(26, 28, 460, 72);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(26, 28, 460, 72);
+      ctx.fillStyle = color;
+      ctx.fillText(text, 256, 78);
+      const tex = new THREE.CanvasTexture(canvas);
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+      sprite.scale.set(10, 2.5, 1);
+      return sprite;
+    }
+
+    function createPlayer() {
+      playerMesh = createHumanoid(current.gender, 0x2f78ff, true);
+      playerMesh.position.set(current.pos.x, 1.4, current.pos.z);
+      scene.add(playerMesh);
+      if (current.inventory.includes("Godly Sword")) attachSword(playerMesh, true);
+    }
+
+    function createHumanoid(gender, color, hero = false) {
+      const g = new THREE.Group();
+      const skin = mat(0xf0bd8d);
+      const cloth = mat(color, .55, .18);
+      const dark = mat(0x171c25);
+      const bodyWidth = gender === "Feminino" ? .95 : 1.15;
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(bodyWidth * .5, 1.15, 6, 12), cloth);
+      torso.position.y = 1.8;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(.43, 24, 24), skin);
+      head.position.y = 2.85;
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(.46, 16, 16, 0, Math.PI * 2, 0, Math.PI * .56), dark);
+      hair.position.y = 3.03;
+      const cape = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.7, .08), mat(hero ? 0x11245d : 0x421636));
+      cape.position.set(0, 1.75, .52);
+      for (const sx of [-.45, .45]) {
+        const arm = new THREE.Mesh(new THREE.CapsuleGeometry(.14, .9, 5, 8), skin);
+        arm.position.set(sx * 1.7, 1.8, 0);
+        arm.rotation.z = sx * .22;
+        g.add(arm);
+        const leg = new THREE.Mesh(new THREE.CapsuleGeometry(.17, 1, 5, 8), dark);
+        leg.position.set(sx * .55, .65, 0);
+        g.add(leg);
+      }
+      g.add(torso, head, hair, cape);
+      g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }});
+      return g;
+    }
+
+    function attachSword(target, godly = false) {
+      const sword = new THREE.Group();
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(.14, 2.2, .18), new THREE.MeshStandardMaterial({ color: godly ? 0xbef9ff : 0xd9d9d9, roughness: .25, metalness: .85, emissive: godly ? 0x164cff : 0x000000, emissiveIntensity: godly ? .6 : 0 }));
+      blade.position.y = 1.1;
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(.8, .12, .22), mat(godly ? 0xffd36a : 0x805c28, .3, .55));
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .55, 12), mat(0x222222));
+      handle.position.y = -.32;
+      sword.add(blade, guard, handle);
+      sword.position.set(.92, 1.5, -.15);
+      sword.rotation.z = -.75;
+      target.add(sword);
+    }
+
+    function seedCreatures() {
+      for (let i = 0; i < 18; i++) spawnMonster(monsters[i], (Math.random() - .5) * 100, (Math.random() - .5) * 100);
+      spawnMonster("Dragão Rubro", 55, -25, true);
+      spawnMonster("Dragão Negro", -70, 62, true);
+    }
+
+    function createMonsterMesh(name, boss = false) {
+      const g = new THREE.Group();
+      let color = 0x8d3041;
+      if (name.includes("Dragão")) color = name.includes("Negro") ? 0x14131b : 0xa92e23;
+      if (name.includes("Yeti") || name.includes("Gelo")) color = 0xd8f3ff;
+      if (name.includes("Aranha")) color = 0x271824;
+      if (name.includes("Lobo")) color = 0x727b86;
+      if (name.includes("Golem")) color = 0x78d7ff;
+      const material = mat(color, .72, .08);
+      const scale = boss || name.includes("Dragão") ? 2.2 : 1 + Math.random() * .45;
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(1.1 * scale, 1.6 * scale, 8, 14), material);
+      body.position.y = 1.5 * scale;
+      body.rotation.z = Math.PI / 2;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(.72 * scale, 18, 18), material);
+      head.position.set(1.45 * scale, 1.78 * scale, 0);
+      g.add(body, head);
+      if (name.includes("Dragão")) {
+        for (const sz of [-1, 1]) {
+          const wing = new THREE.Mesh(new THREE.ConeGeometry(1.9 * scale, 3.8 * scale, 3), new THREE.MeshStandardMaterial({ color, roughness: .6, metalness: .05, side: THREE.DoubleSide }));
+          wing.position.set(-.3 * scale, 2.1 * scale, sz * 1.35 * scale);
+          wing.rotation.x = sz * 1.25;
+          wing.rotation.z = -.5;
+          g.add(wing);
+        }
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(.35 * scale, 3.5 * scale, 12), material);
+        tail.position.set(-2 * scale, 1.45 * scale, 0);
+        tail.rotation.z = Math.PI / 2;
+        g.add(tail);
+      } else if (name.includes("Aranha")) {
+        for (let i = 0; i < 8; i++) {
+          const leg = new THREE.Mesh(new THREE.CapsuleGeometry(.09 * scale, 1.6 * scale, 4, 7), material);
+          leg.position.set((i < 4 ? -.45 : .55) * scale, .8 * scale, (i % 4 - 1.5) * .55 * scale);
+          leg.rotation.z = (i < 4 ? .9 : -.9);
+          g.add(leg);
+        }
+      } else {
+        for (const sx of [-.62, .62]) {
+          const leg = new THREE.Mesh(new THREE.CapsuleGeometry(.16 * scale, .9 * scale, 5, 8), material);
+          leg.position.set(-.25 * scale, .48 * scale, sx * scale);
+          g.add(leg);
+        }
+      }
+      const label = makeTextSprite(name, boss ? "#ffd36a" : "#ff9caf");
+      label.position.y = 4.2 * scale;
+      label.scale.set(8, 2, 1);
+      g.add(label);
+      g.userData.scale = scale;
+      g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }});
+      return g;
+    }
+
+    function modelKeyForMonster(name) {
+      if (name.includes("Goblin")) return "Goblin Lanceiro";
+      if (name.includes("Yeti")) return "Yeti da Neve";
+      if (name.includes("Javali")) return "Javali Guerreiro do Machado";
+      return null;
+    }
+
+    function loadMonsterModel(key) {
+      if (!key || !modelAssets[key]) return Promise.resolve(null);
+      if (monsterModelCache[key]) return monsterModelCache[key];
+      const asset = modelAssets[key];
+      monsterModelCache[key] = new Promise((resolve) => {
+        const finish = (object) => {
+          object.traverse((child) => {
+            if (!child.isMesh) return;
+            child.castShadow = true;
+            child.receiveShadow = true;
+            if (!child.material || Array.isArray(child.material)) {
+              child.material = mat(asset.color || 0xffffff);
+            } else {
+              child.material = child.material.clone();
+              child.material.roughness = .82;
+              child.material.metalness = .08;
+            }
+          });
+          normalizeImportedMonster(object, asset.scale, asset.y);
+          resolve(object);
+        };
+        const fail = () => resolve(null);
+        if (asset.type === "glb") {
+          new GLTFLoader().load(asset.url, (gltf) => finish(gltf.scene), undefined, fail);
+        } else if (asset.type === "obj") {
+          new OBJLoader().load(asset.url, finish, undefined, fail);
+        } else {
+          fail();
+        }
+      });
+      return monsterModelCache[key];
+    }
+
+    function normalizeImportedMonster(object, scale, yOffset) {
+      const box = new THREE.Box3().setFromObject(object);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const maxSide = Math.max(size.x, size.y, size.z) || 1;
+      object.position.sub(center);
+      object.scale.setScalar(scale || (3 / maxSide));
+      const normalizedBox = new THREE.Box3().setFromObject(object);
+      object.position.y -= normalizedBox.min.y;
+      object.position.y += yOffset || 0;
+    }
+
+    function applyImportedMonsterModel(entity, boss) {
+      const key = modelKeyForMonster(entity.name);
+      if (!key) return;
+      loadMonsterModel(key).then((model) => {
+        if (!model || !entity.mesh.parent) return;
+        const imported = model.clone(true);
+        imported.position.copy(entity.mesh.position);
+        imported.rotation.copy(entity.mesh.rotation);
+        imported.scale.multiplyScalar(boss ? 1.35 : 1);
+        const label = makeTextSprite(entity.name, boss ? "#ffd36a" : "#ff9caf");
+        label.position.y = 4.8 * (boss ? 1.35 : 1);
+        label.scale.set(8, 2, 1);
+        imported.add(label);
+        creatureGroup.remove(entity.mesh);
+        creatureGroup.add(imported);
+        entity.mesh = imported;
+      });
+    }
+
+    function spawnMonster(name, x = 20, z = 20, boss = false) {
+      const mesh = createMonsterMesh(name, boss);
+      mesh.position.set(x, 0, z);
+      creatureGroup.add(mesh);
+      const entity = { type: "monster", name, mesh, hp: boss ? 420 : 80 + Math.random() * 90, maxHp: boss ? 420 : 130, damage: boss ? 24 : 8 + Math.random() * 10, bowing: false };
+      entities.push(entity);
+      applyImportedMonsterModel(entity, boss);
+      return mesh;
+    }
+
+    function spawnMonsterNear(name, boss = false, radius = 8) {
+      const forward = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+      const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+      const pos = playerMesh.position.clone()
+        .addScaledVector(forward, 10 + Math.random() * 7)
+        .addScaledVector(right, (Math.random() - .5) * radius);
+      const mesh = spawnMonster(name, pos.x, pos.z, boss);
+      mesh.rotation.y = Math.atan2(-forward.x, -forward.z);
+      toast(`${name} spawnado na sua frente. Monstros ativos: ${entities.length}.`);
+      updateUI();
+      return mesh;
+    }
+
+    function spawnMonsterHorde(names, count = 12) {
+      const pool = Array.isArray(names) ? names : [names];
+      for (let i = 0; i < count; i++) {
+        const name = pool[i % pool.length];
+        setTimeout(() => spawnMonsterNear(name, name.includes("Dragão"), 18), i * 55);
+      }
+      toast(`Invocando horda: ${count} monstros.`);
+    }
+
+    function seedNpcs() {
+      addNpc("Aelith, elfa guardiã", -38, 36, "A floresta escuta seus passos.", 0x68f5a3);
+      addNpc("Mestre da Guilda", 22, -21, "Contratos bons fazem heróis melhores.", 0xffd36a);
+      addNpc("Sumo Sacerdote", -18, 7, "A igreja aguarda o sinal do administrador.", 0xffffff);
+      addNpc("Ferreiro Lendário", 12, 24, "Com metal de dragão, até destino vira lâmina.", 0xf58b4a);
+      addNpc("Oráculo do Sistema", 44, 20, "Eu vejo linhas de código no céu.", 0xb888ff);
+    }
+
+    function addNpc(name, x, z, phrase, color = 0x5cecff) {
+      const mesh = createHumanoid("Andrógino", color, false);
+      mesh.position.set(x, 1.35, z);
+      const label = makeTextSprite(name, "#ffffff");
+      label.position.y = 4.1;
+      label.scale.set(8.5, 2.1, 1);
+      mesh.add(label);
+      npcGroup.add(mesh);
+      const npc = {
+        name, mesh, phrase,
+        ai: {
+          enabled: true,
+          mood: name.includes("Sacerdote") ? "devoto" : name.includes("Guilda") ? "prático" : name.includes("elfa") ? "místico" : "curioso",
+          memory: []
+        },
+        secrets: ["Eu reconheço a divindade por trás do Sistema.", "A Godly Sword possui uma forma selada.", "O herói e o vilão podem ser guiados pela mesma mão."]
+      };
+      npcs.push(npc);
+      return npc;
+    }
+
+    function bindControls() {
+      addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = true; if (e.key.toLowerCase() === "e") interact(); if (e.key.toLowerCase() === "f") castSpell(); });
+      addEventListener("keyup", (e) => keys[e.key.toLowerCase()] = false);
+      addEventListener("resize", () => {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+      });
+      renderer.domElement.addEventListener("pointerdown", (e) => { mouseDown = true; lastMouse.x = e.clientX; lastMouse.y = e.clientY; if (e.button === 0) attack(); });
+      addEventListener("pointerup", () => mouseDown = false);
+      addEventListener("pointermove", (e) => {
+        if (!mouseDown) return;
+        yaw -= (e.clientX - lastMouse.x) * .006;
+        pitch -= (e.clientY - lastMouse.y) * .004;
+        pitch = Math.max(-1.15, Math.min(.18, pitch));
+        lastMouse.x = e.clientX; lastMouse.y = e.clientY;
+      });
+      addEventListener("wheel", (e) => {
+        camDistance = Math.max(5, Math.min(28, camDistance + Math.sign(e.deltaY) * 1.2));
+      }, { passive: true });
+
+      document.querySelectorAll("[data-panel]").forEach(btn => btn.onclick = () => togglePanel(btn.dataset.panel));
+      document.querySelectorAll("[data-close]").forEach(btn => btn.onclick = () => $(btn.dataset.close).classList.remove("open"));
+      $("adminTool").onclick = () => current.role === "admin" ? togglePanel("adminPanel") : toast("Somente o primeiro usuário tem acesso ADM.");
+      $("sendChat").onclick = sendChat;
+      $("secretTalk").onclick = () => {
+        if (!current.unlockedSecrets && current.role !== "admin") return chatSystem("O diálogo secreto ainda está bloqueado.");
+        const npc = nearestNpc();
+        chatNpc(npc ? npc.secrets[Math.floor(Math.random() * npc.secrets.length)] : "Nenhum NPC está perto.");
+      };
+    }
+
+    function updateMovement(dt) {
+      const dir = new THREE.Vector3();
+      const forward = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+      const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+      if (keys.w) dir.add(forward);
+      if (keys.s) dir.sub(forward);
+      if (keys.d) dir.add(right);
+      if (keys.a) dir.sub(right);
+      if (dir.lengthSq() > 0) dir.normalize();
+      const speed = (keys.shift ? 14 : 8) + current.stats.agilidade * .12;
+      playerMesh.position.addScaledVector(dir, speed * dt);
+      if (dir.lengthSq() > 0) playerMesh.rotation.y = Math.atan2(dir.x, dir.z);
+      if (keys[" "] && playerMesh.position.y <= 1.42) playerMesh.userData.vy = 8.4;
+      if (current.flying) {
+        if (keys.q) playerMesh.position.y += speed * dt;
+        if (keys.z) playerMesh.position.y -= speed * dt;
+        playerMesh.position.y = Math.max(1.4, playerMesh.position.y);
+      } else {
+        playerMesh.userData.vy = (playerMesh.userData.vy || 0) - 22 * dt;
+        playerMesh.position.y += playerMesh.userData.vy * dt;
+        if (playerMesh.position.y < 1.4) { playerMesh.position.y = 1.4; playerMesh.userData.vy = 0; }
+      }
+      current.pos.x = playerMesh.position.x;
+      current.pos.y = playerMesh.position.y;
+      current.pos.z = playerMesh.position.z;
+    }
+
+    function updateCamera() {
+      const target = playerMesh.position.clone().add(new THREE.Vector3(0, 2.3, 0));
+      const x = Math.sin(yaw) * Math.cos(pitch) * camDistance;
+      const z = Math.cos(yaw) * Math.cos(pitch) * camDistance;
+      const y = Math.sin(-pitch) * camDistance + 2.5;
+      camera.position.lerp(target.clone().add(new THREE.Vector3(-x, y, -z)), .18);
+      camera.lookAt(target);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), .05);
+      dayTime += dt;
+      updateMovement(dt);
+      updateCamera();
+      updateEntities(dt);
+      updateAiPlayers(dt);
+      drawMinimap();
+      renderer.render(scene, camera);
+    }
+
+    function updateEntities(dt) {
+      for (const e of entities) {
+        const mesh = e.mesh;
+        if (e.bowing || current.godMode) {
+          mesh.rotation.z = THREE.MathUtils.lerp(mesh.rotation.z, -1.05, .08);
+          continue;
+        }
+        mesh.rotation.z = THREE.MathUtils.lerp(mesh.rotation.z, 0, .04);
+        const d = mesh.position.distanceTo(playerMesh.position);
+        if (d < 26 && d > 4) {
+          const toward = playerMesh.position.clone().sub(mesh.position).setY(0).normalize();
+          mesh.position.addScaledVector(toward, dt * (1.2 + e.damage * .05));
+          mesh.rotation.y = Math.atan2(toward.x, toward.z);
+        }
+        if (d < 4 && !current.godMode) {
+          current.hp = Math.max(0, current.hp - e.damage * dt * .42);
+          if (current.hp <= 0) {
+            current.hp = current.maxHp;
+            playerMesh.position.set(0, 1.4, 0);
+            toast("Você caiu em batalha e renasceu no ponto inicial.");
+          }
+          updateUI();
+        }
+      }
+      effectsGroup.children.forEach((o, i) => {
+        o.rotation.z += dt * (.2 + i * .01);
+        if (o.material && o.material.opacity) o.material.opacity = .08 + Math.sin(dayTime + i) * .025;
+      });
+    }
+
+    function updateAiPlayers(dt) {
+      aiPlayers.forEach(ai => {
+        const target = ai.mode === "vilao" ? playerMesh.position.clone().multiplyScalar(-.5) : playerMesh.position;
+        const desired = target.clone().add(new THREE.Vector3(ai.offset.x, 0, ai.offset.z));
+        const delta = desired.sub(ai.mesh.position).setY(0);
+        if (delta.length() > 2) {
+          delta.normalize();
+          ai.mesh.position.addScaledVector(delta, dt * ai.speed);
+          ai.mesh.rotation.y = Math.atan2(delta.x, delta.z);
+        }
+      });
+    }
+
+    function nearestEntity(list, maxDist = 12) {
+      let best = null, dist = Infinity;
+      list.forEach(e => {
+        const d = e.mesh.position.distanceTo(playerMesh.position);
+        if (d < dist && d < maxDist) { best = e; dist = d; }
+      });
+      return best;
+    }
+
+    function nearestNpc() {
+      selectedNpc = nearestEntity(npcs, 13);
+      return selectedNpc;
+    }
+
+    function attack() {
+      if (!current) return;
+      const e = nearestEntity(entities, 9);
+      if (!e) return;
+      const damage = 16 + current.stats.forca * 2 + (current.inventory.includes("Godly Sword") ? 120 : 0);
+      e.hp -= damage;
+      flashAt(e.mesh.position, 0xff4f6d);
+      if (e.hp <= 0) {
+        creatureGroup.remove(e.mesh);
+        entities = entities.filter(x => x !== e);
+        gainReward(35, 18);
+        if (current.activeQuest) current.questProgress++;
+        toast(`${e.name} derrotado. +XP e ouro recebidos.`);
+        if (entities.length < 12) spawnMonster(monsters[Math.floor(Math.random() * monsters.length)], (Math.random() - .5) * 110, (Math.random() - .5) * 110);
+      }
+      updateUI();
+    }
+
+    function castSpell() {
+      if (current.mp < 12) return toast("Mana insuficiente.");
+      current.mp -= 12;
+      const e = nearestEntity(entities, 20);
+      if (e) {
+        e.hp -= 28 + current.stats.inteligencia * 3;
+        flashAt(e.mesh.position, 0x5cecff);
+        if (e.hp <= 0) {
+          creatureGroup.remove(e.mesh);
+          entities = entities.filter(x => x !== e);
+          gainReward(50, 22);
+        }
+      } else {
+        flashAt(playerMesh.position.clone().add(new THREE.Vector3(0, 1, -3)), 0x5cecff);
+      }
+      updateUI();
+    }
+
+    function flashAt(pos, color) {
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(.8, 16, 16), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .85 }));
+      orb.position.copy(pos).add(new THREE.Vector3(0, 2, 0));
+      scene.add(orb);
+      let s = 1;
+      const t = setInterval(() => {
+        s += .35; orb.scale.setScalar(s); orb.material.opacity -= .08;
+        if (orb.material.opacity <= 0) { clearInterval(t); scene.remove(orb); }
+      }, 24);
+    }
+
+    function interact() {
+      const npc = nearestNpc();
+      if (npc) {
+        togglePanel("chatPanel", true);
+        chatNpc(`${npc.name}: ${npc.phrase}`);
+        return;
+      }
+      const p = playerMesh.position;
+      if (p.distanceTo(new THREE.Vector3(22, 1, -12)) < 15) return togglePanel("guildPanel", true);
+      if (p.distanceTo(new THREE.Vector3(-18, 1, 18)) < 16 && current.godMode) return toast("A igreja inteira se ajoelha e canta seu título divino.");
+      if (p.distanceTo(new THREE.Vector3(0, 1, -48)) < 12) return enterDimension();
+      toast("Nada para interagir por perto.");
+    }
+
+    function gainReward(xp, gold) {
+      current.xp += xp;
+      current.gold += gold;
+      while (current.xp >= current.level * 100) {
+        current.xp -= current.level * 100;
+        current.level++;
+        current.freePoints += 5;
+        current.maxHp += 12;
+        current.maxMp += 7;
+        current.hp = current.maxHp;
+        current.mp = current.maxMp;
+        toast(`Nível ${current.level}! Pontos de status recebidos.`);
+      }
+      persistPlayer();
+    }
+
+    function enterDimension() {
+      current.privateDimension = true;
+      playerMesh.position.set(0, 1.4, -78);
+      scene.background = new THREE.Color(0x12051d);
+      scene.fog.color.set(0x12051d);
+      toast("Dimensão privada aberta. Este domínio pertence ao administrador.");
+    }
+
+    function updateUI() {
+      if (!current) return;
+      $("hudName").textContent = current.username + (current.role === "admin" ? " • ADM" : "");
+      $("hudMeta").textContent = `Nv. ${current.level} • ${current.className} • ${current.gender}`;
+      $("hpFill").style.width = `${Math.max(0, current.hp / current.maxHp * 100)}%`;
+      $("mpFill").style.width = `${Math.max(0, current.mp / current.maxMp * 100)}%`;
+      $("xpFill").style.width = `${Math.max(0, current.xp / (current.level * 100) * 100)}%`;
+      $("hudStats").textContent = `HP ${Math.round(current.hp)}/${current.maxHp} • MP ${Math.round(current.mp)}/${current.maxMp} • Ouro ${current.gold}`;
+      $("activeQuest").textContent = current.activeQuest ? `${current.activeQuest.name}: ${current.questProgress}/3` : "Sem missão ativa";
+      $("fullTitle").textContent = current.titles[current.titles.length - 1] || "Sem título";
+      $("titleDesc").textContent = current.blessings.length ? `Bênçãos: ${current.blessings.join(", ")}` : "Sem bênçãos ativas.";
+      $("pointsLine").textContent = `Pontos livres: ${current.freePoints}`;
+      renderStats();
+      renderInventory();
+      renderQuests();
+      renderMonsterBook();
+      renderAdmin();
+      $("godBanner").classList.toggle("on", current.godMode);
+      persistPlayer();
+    }
+
+    function renderStats() {
+      const grid = $("statsGrid");
+      grid.innerHTML = "";
+      Object.entries(current.stats).forEach(([k, v]) => {
+        const row = document.createElement("div");
+        row.className = "stat-line";
+        row.innerHTML = `<span><b>${k.toUpperCase()}</b><small>${v}</small></span><button title="Aumentar">+</button>`;
+        row.querySelector("button").onclick = () => {
+          if (current.freePoints <= 0) return toast("Sem pontos livres.");
+          current.stats[k]++;
+          current.freePoints--;
+          if (k === "forca" || k === "defesa") current.maxHp += 6;
+          if (k === "inteligencia" || k === "divindade") current.maxMp += 7;
+          if (k === "agilidade") current.maxHp += 3;
+          current.hp = Math.min(current.maxHp, current.hp + 6);
+          current.mp = Math.min(current.maxMp, current.mp + 7);
+          updateUI();
+        };
+        grid.appendChild(row);
+      });
+    }
+
+    function renderInventory() {
+      const grid = $("inventoryGrid");
+      grid.innerHTML = "";
+      current.inventory.forEach(item => {
+        const d = document.createElement("div");
+        d.className = "tile";
+        d.innerHTML = `<b>${item}</b><small>${legendaryWeapons.includes(item) ? "Arma lendária" : "Item comum ou raro"}</small>`;
+        grid.appendChild(d);
+      });
+    }
+
+    function renderQuests() {
+      const box = $("questList");
+      box.innerHTML = "";
+      quests.forEach(q => {
+        const d = document.createElement("div");
+        d.className = "quest";
+        d.innerHTML = `<div class="quest-title">${q.name}</div><div class="tiny">${q.desc}</div><div class="quest-reward">Recompensa: ${q.xp} XP • ${q.gold} ouro</div><button>${current.activeQuest && current.activeQuest.name === q.name ? "Concluir" : "Aceitar"}</button>`;
+        d.querySelector("button").onclick = () => {
+          if (current.activeQuest && current.activeQuest.name === q.name) {
+            if (current.questProgress < 3 && !q.name.includes("Igreja") && !q.name.includes("Dimensão")) return toast("Progresso insuficiente.");
+            gainReward(q.xp, q.gold);
+            current.activeQuest = null;
+            current.questProgress = 0;
+            toast("Missão concluída pela guilda.");
+          } else {
+            current.activeQuest = q;
+            current.questProgress = 0;
+            toast("Missão aceita.");
+          }
+          updateUI();
+        };
+        box.appendChild(d);
+      });
+    }
+
+    function renderMonsterBook() {
+      const box = $("monsterBook");
+      if (box.dataset.done) return;
+      monsters.forEach((name, i) => {
+        const d = document.createElement("div");
+        d.className = "tile";
+        d.innerHTML = `<b>${name}</b><small>Rank ${i < 8 ? "S" : i < 18 ? "A" : i < 28 ? "B" : "Especial"} • habitat ${["Floresta","Montanha","Ruína","Lago","Abismo"][i % 5]}</small>`;
+        box.appendChild(d);
+      });
+      box.dataset.done = "1";
+    }
+
+    function renderAdmin() {
+      const grid = $("adminGrid");
+      if (current.role !== "admin") { grid.innerHTML = ""; return; }
+      if (grid.dataset.done) return;
+      const spawner = document.createElement("div");
+      spawner.className = "admin-spawner";
+      spawner.innerHTML = `<select id="adminMonsterPick">${monsters.map(m => `<option>${m}</option>`).join("")}</select><button class="green" id="spawnPicked">Spawnar</button><button class="gold" id="spawnPickedHorde">Horda</button>`;
+      grid.before(spawner);
+      $("spawnPicked").onclick = () => spawnMonsterNear($("adminMonsterPick").value, $("adminMonsterPick").value.includes("Dragão"));
+      $("spawnPickedHorde").onclick = () => spawnMonsterHorde($("adminMonsterPick").value, 10);
+      const actions = [
+        ["Modo Deus", () => toggleGod()], ["Voar", () => { current.flying = !current.flying; toast(current.flying ? "Voo ativado. Use Q/Z para subir/descer." : "Voo desativado."); updateUI(); }],
+        ["Curvar Monstros", bowMonsters], ["Spawn Dragão", () => spawnMonsterNear("Dragão Celeste", true)],
+        ["Spawn 30 Monstros", () => spawnMonsterHorde(monsters.slice(0,30), 30)],
+        ["Godly Sword", () => giveItem("Godly Sword")], ["Todas Armas", () => legendaryWeapons.forEach(giveItem)], ["Ouro Infinito", () => { current.gold += 999999; updateUI(); }],
+        ["Level +10", () => { current.level += 10; current.freePoints += 50; updateUI(); }], ["Vida/Mana Máx.", () => { current.maxHp += 9999; current.maxMp += 9999; current.hp = current.maxHp; current.mp = current.maxMp; updateUI(); }],
+        ["Título Aleatório", () => giveTitle(titles[Math.floor(Math.random()*titles.length)])], ["Todos Títulos", () => titles.forEach(giveTitle)],
+        ["Desbloquear Segredos", () => { current.unlockedSecrets = true; toast("Diálogos secretos liberados."); updateUI(); }],
+        ["Benção de Força", () => bless("Força Divina", "forca", 25)], ["Benção de Magia", () => bless("Fonte Arcana", "inteligencia", 25)],
+        ["Benção de Defesa", () => bless("Pele de Titã", "defesa", 25)], ["Benção de Carisma", () => bless("Voz do Rei", "carisma", 25)],
+        ["Abrir Dimensão", enterDimension], ["Voltar ao Reino", () => { playerMesh.position.set(0,1.4,0); scene.background.set(0x071326); scene.fog.color.set(0x071326); }],
+        ["Spawn Herói IA", () => spawnAi("heroi")], ["Spawn Vilão IA", () => spawnAi("vilao")], ["Spawn Faz-Tudo IA", () => spawnAi("servo")],
+        ["Ordenar IAs", commandAis], ["Spawn NPC Especial", () => addNpc("NPC Especial Inteligente", playerMesh.position.x + 4, playerMesh.position.z, "Pergunte qualquer coisa. Responderei pelo Sistema.", 0x5cecff)],
+        ["Igreja Adora", () => { current.titles.push("Deus da Igreja do Sistema"); bowMonsters(); toast("A igreja anuncia seu culto pelo reino."); updateUI(); }],
+        ["Invocar Elfos", () => spawnNpcRing("Elfo Devoto", 0x68f5a3)], ["Invocar Sacerdotes", () => spawnNpcRing("Sacerdote do ADM", 0xffffff)],
+        ["Domar Dragões", tameDragons], ["Pacificar Mundo", () => { entities.forEach(e => e.damage = 0); toast("Todos os monstros perderam agressividade."); }],
+        ["Chuva de Meteoros", meteorRain], ["Explosão Arcana", arcaneNova], ["Curar Tudo", () => { current.hp = current.maxHp; current.mp = current.maxMp; updateUI(); }],
+        ["Teleporte Guilda", () => playerMesh.position.set(22,1.4,-12)], ["Teleporte Igreja", () => playerMesh.position.set(-18,1.4,18)],
+        ["Teleporte Castelo", () => playerMesh.position.set(-46,1.4,35)], ["Portal no Jogador", () => addPortal(playerMesh.position.x + 3,0,playerMesh.position.z + 3)],
+        ["Clonar Personagem", () => spawnAi("clone")], ["Resetar Cooldowns", () => { current.mp = current.maxMp; toast("Cooldowns e mana restaurados."); updateUI(); }],
+        ["Criar Festival", festival], ["Salvar Mundo", () => { persistPlayer(); toast("Mundo salvo."); }]
+      ];
+      actions.forEach(([name, fn]) => {
+        const b = document.createElement("button");
+        b.textContent = name;
+        b.onclick = () => { fn(); persistPlayer(); };
+        grid.appendChild(b);
+      });
+      grid.dataset.done = "1";
+    }
+
+    function giveItem(item) {
+      if (!current.inventory.includes(item)) current.inventory.push(item);
+      if (item === "Godly Sword" && playerMesh && !playerMesh.userData.godlyAttached) {
+        attachSword(playerMesh, true);
+        playerMesh.userData.godlyAttached = true;
+      }
+      toast(`${item} recebido.`);
+      updateUI();
+    }
+    function giveTitle(title) {
+      if (!current.titles.includes(title)) current.titles.push(title);
+      toast(`Título: ${title}`);
+      updateUI();
+    }
+    function bless(name, stat, amount) {
+      if (!current.blessings.includes(name)) current.blessings.push(name);
+      current.stats[stat] += amount;
+      if (stat === "forca" || stat === "defesa") current.maxHp += amount * 5;
+      if (stat === "inteligencia") current.maxMp += amount * 5;
+      updateUI();
+    }
+    function toggleGod() {
+      current.godMode = !current.godMode;
+      if (current.godMode) {
+        current.hp = current.maxHp;
+        current.mp = current.maxMp;
+        bowMonsters();
+        toast("Modo Deus ativado. Os monstros se curvam.");
+      } else {
+        toast("Modo Deus desativado.");
+      }
+      updateUI();
+    }
+    function bowMonsters() {
+      entities.forEach(e => e.bowing = true);
+      setTimeout(() => entities.forEach(e => e.bowing = current.godMode), 8000);
+      toast("Todos os monstros reconhecem sua presença.");
+    }
+    function spawnAi(mode) {
+      const color = mode === "vilao" ? 0xff4f6d : mode === "servo" ? 0xffd36a : 0x5cecff;
+      const mesh = createHumanoid(mode === "heroi" ? "Masculino" : "Feminino", color, true);
+      mesh.position.copy(playerMesh.position).add(new THREE.Vector3(3 + Math.random()*3, 0, 3 + Math.random()*3));
+      attachSword(mesh, mode !== "vilao");
+      scene.add(mesh);
+      aiPlayers.push({ mode, mesh, speed: mode === "servo" ? 9 : 6, offset: { x: Math.random()*8 - 4, z: Math.random()*8 - 4 } });
+      toast(`IA ${mode} invocada e aguardando ordens.`);
+    }
+    function commandAis() {
+      aiPlayers.forEach((ai, i) => ai.offset = { x: Math.cos(i)*5, z: Math.sin(i)*5 });
+      toast("Todas as IAs receberam a ordem: proteger e obedecer.");
+    }
+    function spawnNpcRing(prefix, color) {
+      for (let i = 0; i < 8; i++) addNpc(`${prefix} ${i+1}`, playerMesh.position.x + Math.cos(i)*8, playerMesh.position.z + Math.sin(i)*8, "Estamos às suas ordens.", color);
+      toast("NPCs especiais invocados.");
+    }
+    function tameDragons() {
+      entities.filter(e => e.name.includes("Dragão")).forEach(e => { e.damage = 0; e.bowing = true; });
+      toast("Dragões domados.");
+    }
+    function meteorRain() {
+      for (let i = 0; i < 16; i++) {
+        setTimeout(() => flashAt(new THREE.Vector3(playerMesh.position.x + Math.random()*36-18, 0, playerMesh.position.z + Math.random()*36-18), 0xffd36a), i * 90);
+      }
+      entities.forEach(e => e.hp -= 180);
+      toast("Chuva de meteoros lançada.");
+    }
+    function arcaneNova() {
+      for (let i = 0; i < 20; i++) flashAt(playerMesh.position.clone().add(new THREE.Vector3(Math.cos(i)*i,0,Math.sin(i)*i)), 0x5cecff);
+      entities = entities.filter(e => {
+        if (e.mesh.position.distanceTo(playerMesh.position) < 28) { creatureGroup.remove(e.mesh); return false; }
+        return true;
+      });
+      gainReward(120, 80);
+      updateUI();
+    }
+    function festival() {
+      for (let i = 0; i < 24; i++) {
+        const light = new THREE.PointLight(i % 2 ? 0xffd36a : 0x5cecff, 1.4, 18);
+        light.position.set(playerMesh.position.x + Math.cos(i)*18, 4 + Math.random()*8, playerMesh.position.z + Math.sin(i)*18);
+        scene.add(light);
+        setTimeout(() => scene.remove(light), 18000);
+      }
+      toast("Festival mágico criado.");
+    }
+
+    function togglePanel(id, forceOpen = false) {
+      const panel = $(id);
+      panel.classList.toggle("open", forceOpen || !panel.classList.contains("open"));
+      updateUI();
+    }
+
+    function sendChat() {
+      const text = $("chatInput").value.trim();
+      if (!text) return;
+      $("chatInput").value = "";
+      chatUser(text);
+      const npc = nearestNpc();
+      if (!npc) return chatSystem("Aproxime-se de um NPC para conversar.");
+      chatNpc(`${npc.name}: ${npcBrain(npc, text)}`);
+    }
+
+    function npcBrain(npc, text) {
+      const lower = text.toLowerCase();
+      npc.ai.memory.push(text);
+      npc.ai.memory = npc.ai.memory.slice(-6);
+      if ((lower.includes("ordem") || lower.includes("faça") || lower.includes("proteja") || lower.includes("siga")) && current.role === "admin") {
+        return "Ordem recebida, meu senhor. Vou obedecer, guardar a área e avisar outros NPCs especiais pelo Sistema.";
+      }
+      if (lower.includes("miss")) return npc.name.includes("Guilda") ? "Tenho contratos de caça, exploração e dragões. Abra a Guilda e aceite uma missão; recompensas boas aumentam seu nível rápido." : "O Mestre da Guilda organiza as missões, mas eu posso acompanhar seus rumores pelo Sistema.";
+      if (lower.includes("drag")) return current.inventory.includes("Godly Sword") ? "Com a Godly Sword, até dragões antigos sentem pressão. Se ativar modo deus, eles se curvam." : "Dragões respeitam poder, títulos e armas lendárias. Não enfrente um sem preparo.";
+      if (lower.includes("deus") || lower.includes("adm")) return current.role === "admin" ? "Eu reconheço sua autoridade. O mundo trata você como entidade acima das regras." : "Existe uma lenda sobre o primeiro invocado, alguém capaz de alterar criaturas, títulos e destino.";
+      if (lower.includes("segredo")) return current.unlockedSecrets || current.role === "admin" ? npc.secrets[Math.floor(Math.random() * npc.secrets.length)] : "Sinto uma porta trancada no Sistema. O administrador pode liberar essa conversa.";
+      if (lower.includes("arma") || lower.includes("espada")) return current.inventory.includes("Godly Sword") ? "Essa lâmina não corta só matéria; ela corta permissão do mundo." : "O ferreiro lendário sabe despertar armas. Peça ao ADM ou busque contratos de rank alto.";
+      if (lower.includes("monstro") || lower.includes("spawn")) return `Agora existem ${entities.length} monstros ativos. Se o ADM spawnar perto, vou conseguir vê-los daqui.`;
+      if (lower.includes("benção") || lower.includes("bencao")) return "Uma bênção muda status, vida, mana e até como os outros seres sentem sua presença.";
+      if (lower.includes("quem") || lower.includes("você") || lower.includes("voce")) return `Sou ${npc.name}. Minha IA local lembra nossas últimas falas e responde pelo meu papel no mundo.`;
+      if (npc.ai.mood === "devoto") return current.godMode ? "A igreja canta seu nome. Dê uma ordem e ela será tratada como mandamento." : "O altar aguarda uma manifestação divina.";
+      if (npc.ai.mood === "prático") return "Se quer evoluir, aceite missão, derrote alvos, use pontos de status e volte para receber recompensa.";
+      if (npc.ai.mood === "místico") return "As árvores falam de portais, dragões e uma dimensão que só o verdadeiro soberano pode abrir.";
+      return `${npc.phrase} Eu ouvi você dizer "${text}" e guardei isso na minha memória recente.`;
+    }
+    function chatUser(text) {
+      const p = document.createElement("p");
+      p.className = "line";
+      p.innerHTML = `<b>${current.username}:</b> ${escapeHtml(text)}`;
+      $("chatLog").appendChild(p);
+      $("chatLog").scrollTop = $("chatLog").scrollHeight;
+    }
+    function chatNpc(text) {
+      const p = document.createElement("p");
+      p.className = "line";
+      p.innerHTML = `<b>Sistema:</b> ${escapeHtml(text)}`;
+      $("chatLog").appendChild(p);
+      $("chatLog").scrollTop = $("chatLog").scrollHeight;
+    }
+    function chatSystem(text) { chatNpc(text); }
+    function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[c])); }
+
+    function drawMinimap() {
+      const c = $("minimap"), ctx = c.getContext("2d"), w = c.width, h = c.height;
+      ctx.clearRect(0,0,w,h);
+      ctx.fillStyle = "rgba(6,18,38,.86)";
+      ctx.fillRect(0,0,w,h);
+      ctx.strokeStyle = "rgba(92,236,255,.32)";
+      for (let i=0;i<4;i++){ ctx.beginPath(); ctx.arc(w/2,h/2,22+i*24,0,Math.PI*2); ctx.stroke(); }
+      const scale = .9;
+      function dot(x,z,color,size=3) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(w/2 + (x - playerMesh.position.x)*scale, h/2 + (z - playerMesh.position.z)*scale, size, 0, Math.PI*2);
+        ctx.fill();
+      }
+      dot(playerMesh.position.x, playerMesh.position.z, "#5cecff", 5);
+      entities.slice(0,40).forEach(e => dot(e.mesh.position.x, e.mesh.position.z, "#ff4f6d", 2.8));
+      npcs.forEach(n => dot(n.mesh.position.x, n.mesh.position.z, "#ffd36a", 3));
+    }
+
+    setInterval(() => {
+      if (!current) return;
+      current.mp = Math.min(current.maxMp, current.mp + 2 + current.stats.inteligencia * .03);
+      current.hp = Math.min(current.maxHp, current.hp + 1 + current.stats.defesa * .02);
+      updateUI();
+    }, 1800);
+
+    const saved = localStorage.getItem(sessionKey);
+    if (saved && accounts[saved]) loginAs(saved);
+  </script>
+</body>
+</html>
